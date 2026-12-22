@@ -81,12 +81,12 @@ saveEntry(entry)
     SQL_BindParam(request, entry["mode"], level.MYSQL_TYPE_STRING);
     SQL_BindParam(request, entry["way"], level.MYSQL_TYPE_STRING);
     SQL_Execute(request);
-	AsyncWait(request);
+	saved = AsyncWait(request) == 2;
 
 	affected = SQL_AffectedRows(request);
 	SQL_Free(request);
 
-    if (!affected)
+    if (saved && !affected)
     {
 		request = SQL_Prepare("INSERT INTO pbs (map, time, name, mode, way, player, run, date) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())");
         SQL_BindParam(request, entry["map"], level.MYSQL_TYPE_STRING);

@@ -127,6 +127,8 @@ cmd_Teleport(args)
 
 cmd_Sheep(args)
 {
+	self endon("disconnect");
+
 	for (i = 0; i < 25; i++)
 	{
 		self iPrintLnBold("^3S^2h^1e^4e^6p ^3w^2i^1z^4a^6r^5d");
