@@ -79,6 +79,7 @@ main()
 	sr\overlays\_owner::main();
 
 	speedrun\commands\_leaderboard::main();
+	speedrun\commands\_modes::main();
 	speedrun\commands\_speedrun::main();
 	speedrun\core\_demo::main();
 	speedrun\core\_ghost::main();
