@@ -518,6 +518,9 @@ iz_anims()
 	thread iz_obj_0();
 	thread iz_obj_1();
 	thread iz_obj_2();
+	thread iz_obj_3();
+	thread iz_obj_4();
+	thread iz_obj_5();
 }
 
 iz_obj_0()
@@ -1202,6 +1205,81 @@ iz_obj_1()
 	points = [];
 	angles = [];
 	at = [];
+	points[0] = (10359.7637, -6696.7324, 2471.5120);
+	angles[0] = (0, -97, 0);
+	at[0] = 0;
+	points[1] = (10283.5430, -7317.5986, 2596.0354);
+	angles[1] = (0, -97, 0);
+	at[1] = 3.6000;
+	points[2] = (10359.8818, -6695.7876, 2471.3228);
+	angles[2] = (0, -97, 0);
+	at[2] = 7.2000;
+	points[3] = (10359.7637, -6696.7324, 2471.5120);
+	angles[3] = (0, -97, 0);
+	at[3] = 7.2333;
+	mover = getEnt("iz_obj_1", "targetname");
+	if (!isDefined(mover))
+		return;
+	mover thread iz_mover_loop(points, angles, at, false, true);
+}
+
+iz_obj_2()
+{
+	points = [];
+	angles = [];
+	at = [];
+	points[0] = (12260.0791, -6902.6772, 2193.9526);
+	angles[0] = (0, 114, 0);
+	at[0] = 0;
+	points[1] = (12007.7568, -6335.9844, 2090.1458);
+	angles[1] = (0, 114, 0);
+	at[1] = 3.5500;
+	points[2] = (12007.2441, -6334.7637, 2089.9214);
+	angles[2] = (0, 114, 0);
+	at[2] = 3.6000;
+	points[3] = (12259.5273, -6901.4565, 2193.7322);
+	angles[3] = (0, 114, 0);
+	at[3] = 7.1500;
+	points[4] = (12260.0791, -6902.6772, 2193.9526);
+	angles[4] = (0, 114, 0);
+	at[4] = 7.2000;
+	mover = getEnt("iz_obj_2", "targetname");
+	if (!isDefined(mover))
+		return;
+	mover thread iz_mover_loop(points, angles, at, false, true);
+}
+
+iz_obj_3()
+{
+	points = [];
+	angles = [];
+	at = [];
+	points[0] = (13340.1182, -4847.2051, 1847.3700);
+	angles[0] = (0, -175, 0);
+	at[0] = 0;
+	points[1] = (12722.4014, -4901.2598, 1844.1418);
+	angles[1] = (0, -175, 0);
+	at[1] = 3.5000;
+	points[2] = (12720.9053, -4901.3779, 1844.1339);
+	angles[2] = (0, -175, 0);
+	at[2] = 3.5500;
+	points[3] = (13338.6221, -4847.3228, 1847.3622);
+	angles[3] = (0, -175, 0);
+	at[3] = 7.0500;
+	points[4] = (13340.1182, -4847.2051, 1847.3700);
+	angles[4] = (0, -175, 0);
+	at[4] = 7.1000;
+	mover = getEnt("iz_obj_3", "targetname");
+	if (!isDefined(mover))
+		return;
+	mover thread iz_mover_loop(points, angles, at, false, true);
+}
+
+iz_obj_4()
+{
+	points = [];
+	angles = [];
+	at = [];
 	points[0] = (8167.7168, 4519.9604, 1147.8937);
 	angles[0] = (0, -60, 0);
 	at[0] = 0;
@@ -1493,13 +1571,13 @@ iz_obj_1()
 	points[96] = (8167.7168, 4519.9604, 1147.8937);
 	angles[96] = (0, -60, 0);
 	at[96] = 39.9333;
-	mover = getEnt("iz_obj_1", "targetname");
+	mover = getEnt("iz_obj_4", "targetname");
 	if (!isDefined(mover))
 		return;
 	mover thread iz_mover_loop(points, angles, at, false, true);
 }
 
-iz_obj_2()
+iz_obj_5()
 {
 	points = [];
 	angles = [];
@@ -1819,7 +1897,7 @@ iz_obj_2()
 	points[104] = (10974.9609, 4086.9292, 1133.1771);
 	angles[104] = (0, 180, 0);
 	at[104] = 55.1333;
-	mover = getEnt("iz_obj_2", "targetname");
+	mover = getEnt("iz_obj_5", "targetname");
 	if (!isDefined(mover))
 		return;
 	mover thread iz_mover_loop(points, angles, at, false, true);
