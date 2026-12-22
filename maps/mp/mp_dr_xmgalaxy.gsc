@@ -68,9 +68,12 @@ air5 = getent ("air5","targetname");
 
 		wait 1;
 
-		player sr\api\_player::setAntiElevator(true);
-
-		player unlink();
+		if (isDefined(player))
+		{
+			player sr\api\_player::setAntiElevator(true);
+			player unlink();
+		}
+		air delete();
 		wait 1;
 		}
 	}

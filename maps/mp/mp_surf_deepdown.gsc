@@ -361,10 +361,13 @@ watchSpawn()
 	{
 		level waittill( "player_spawn", player );
 
+		if( isdefined( player.tag ) )
+			player.tag delete();
 		player.tag = spawn(  "script_model", player.origin + ( 0, 0, 50 ) );
 		player.tag.angles = ( 0, 90, 0 );
 		player.tag   setModel( "tag_origin" );
 		player.tag   linkto( player );
+		player.tag thread sr\utils\_common::deleteOnDisconnect( player );
 
 		player thread bubbleFX();
 		player thread fish_runner();
@@ -954,6 +957,7 @@ trail_teal()
 			player.tag   setModel( "tag_origin" );
 			player.tag.angles = ( 0, 90, 0 );
 			player.tag   linkto( player );
+			player.tag thread sr\utils\_common::deleteOnDisconnect( player );
 
 			player PlaySoundToPlayer( "trail_pickup", player );
 
@@ -999,6 +1003,7 @@ trail_yellow()
 			player.tag   setModel( "tag_origin" );
 			player.tag.angles = ( 0, 90, 0 );
 			player.tag   linkto( player );
+			player.tag thread sr\utils\_common::deleteOnDisconnect( player );
 
 			player PlaySoundToPlayer( "trail_pickup", player );
 
@@ -1044,6 +1049,7 @@ trail_green()
 			player.tag   setModel( "tag_origin" );
 			player.tag.angles = ( 0, 90, 0 );
 			player.tag   linkto( player );
+			player.tag thread sr\utils\_common::deleteOnDisconnect( player );
 
 			player PlaySoundToPlayer( "trail_pickup", player );
 
@@ -1089,6 +1095,7 @@ trail_pink()
 			player.tag   setModel( "tag_origin" );
 			player.tag.angles = ( 0, 90, 0 );
 			player.tag   linkto( player );
+			player.tag thread sr\utils\_common::deleteOnDisconnect( player );
 
 			player PlaySoundToPlayer( "trail_pickup", player );
 

@@ -3,7 +3,6 @@ main()
 maps\mp\_load::main();
 
 PreCacheShellShock( "jeepride_ridedeath");
-precacheMenu( "speedex_musicmenu" );
 precacheItem("m14_gl_mp");
 precacheItem("m1014_grip_mp");
 preCacheItem("c4_mp");

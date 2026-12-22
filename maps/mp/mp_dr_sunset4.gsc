@@ -40,7 +40,6 @@ thread sr\api\_map::createSpawnOrigin((17.125, -64, 17.125), 0);
 	game["axis_soldiertype"] = "woodland";
 
 	precacheShader("loadscreen_mp_dr_sunset4");
-	precacheMenu("sunsetmusic");
 
 	setDvar( "r_specularcolorscale", "1" );
 

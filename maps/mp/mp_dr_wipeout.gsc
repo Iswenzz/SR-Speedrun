@@ -63,8 +63,12 @@ big_air5 = getent ("big_air_5","targetname");
 		wait 1;
 			airbig moveto (big_air5.origin, 1);
 		wait 1;
-		player sr\api\_player::setAntiElevator(true);
-		player unlink();
+		if (isDefined(player))
+		{
+			player sr\api\_player::setAntiElevator(true);
+			player unlink();
+		}
+		airbig delete();
 		wait 1;
 		}
 	}

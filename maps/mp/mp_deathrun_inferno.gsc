@@ -1091,7 +1091,9 @@ ActiJump1()
 			wait .5;
 			air moveto (air4.origin, time);
 			wait .5;
-			user unlink();
+			if (isDefined(user))
+				user unlink();
+			air delete();
 			wait 1;
 		}
 	}

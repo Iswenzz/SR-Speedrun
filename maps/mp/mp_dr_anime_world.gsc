@@ -104,9 +104,12 @@ wallrun()
 		air rotateto(lastorigin.angles, 1);
 		air waittill("movedone");
 
-		player sr\api\_player::setAntiElevator(true);
-		player unlink();
-
+		if (isDefined(player))
+		{
+			player sr\api\_player::setAntiElevator(true);
+			player unlink();
+		}
+		air delete();
 	}
 }
 
