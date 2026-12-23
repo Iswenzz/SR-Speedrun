@@ -89,6 +89,7 @@ menufile,ui_mp/scriptmenus/misc/scoreboard.menu
 menufile,ui_mp/scriptmenus/options/sr_settings.menu
 menufile,ui_mp/scriptmenus/popups/exit.menu
 menufile,ui/menus.txt
+menufile,ui_mp/ingame.txt
 
 // Sound
 sound,common,,all_mp

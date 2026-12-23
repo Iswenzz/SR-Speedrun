@@ -51,6 +51,7 @@
 
 		BUTTON_BIND(16, "3rd Person", "openscriptmenu quickstuff 3rdperson", ;)
 		BUTTON_BIND(17, "Suicide", "openscriptmenu quickstuff suicide", ;)
+		BUTTON_BIND(18, "Inspect Weapon", "openscriptmenu -1 inspect", ;)
 
 		BUTTON_KEYBINDHELP
 	}
