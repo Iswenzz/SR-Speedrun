@@ -200,7 +200,7 @@ wavegun_callback()
 	self endon("death");
 	level.activ endon("death");
 
-	thread createhud(self.name + " ^5Selected ^7Wavegun!");
+	thread createhud(self.name + " ^5Selected ^7MP40!");
 
 	self thread maps\mp\mp_dr_train_rush\_misc::music_loop(6);
 	self thread maps\mp\mp_dr_train_rush\_misc::ondeath_music_playback();
@@ -211,15 +211,15 @@ wavegun_callback()
 	self thread maps\mp\mp_dr_train_rush\_fx::forcedvar_once();
 	level.activ thread maps\mp\mp_dr_train_rush\_fx::forcedvar_once();
 
-	self giveweapon("wavegun_mp");
-	level.activ giveweapon("wavegun_mp");
+	self giveweapon("barrett_acog_mp");
+	level.activ giveweapon("barrett_acog_mp");
 
 	wait 4;
 
-	self switchtoweapon("wavegun_mp");
-	level.activ switchtoweapon("wavegun_mp");
-	self givemaxammo("wavegun_mp");
-	level.activ givemaxammo("wavegun_mp");
+	self switchtoweapon("barrett_acog_mp");
+	level.activ switchtoweapon("barrett_acog_mp");
+	self givemaxammo("barrett_acog_mp");
+	level.activ givemaxammo("barrett_acog_mp");
 }
 
 // ppsh room code
@@ -271,15 +271,15 @@ shotgun_callback()
 	self thread maps\mp\mp_dr_train_rush\_fx::forcedvar_once();
 	level.activ thread maps\mp\mp_dr_train_rush\_fx::forcedvar_once();
 
-	self giveweapon("olympia_mp");
-	level.activ giveweapon("olympia_mp");
+	self giveweapon("winchester1200_mp");
+	level.activ giveweapon("winchester1200_mp");
 
 	wait 4;
 
-	self switchtoweapon("olympia_mp");
-	level.activ switchtoweapon("olympia_mp");
-	self givemaxammo("olympia_mp");
-	level.activ givemaxammo("olympia_mp");
+	self switchtoweapon("winchester1200_mp");
+	level.activ switchtoweapon("winchester1200_mp");
+	self givemaxammo("winchester1200_mp");
+	level.activ givemaxammo("winchester1200_mp");
 }
 
 // weapon room code
