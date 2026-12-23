@@ -170,7 +170,6 @@ material,hit_direction
 material,hud_icon_44
 material,hudstopwatch
 material,inv_ak47_gl
-material,inv_barrett_acog
 material,inv_beretta
 material,inv_big_spray_7
 material,inv_big_spray_8
@@ -662,7 +661,6 @@ xmodel,pv_g36c
 xmodel,pv_p90_acog
 xmodel,pv_ak47_gl
 xmodel,pv_mp5_acog
-xmodel,pv_barrett_acog
 xmodel,pv_saw_reflex
 xmodel,pv_glove_default
 xmodel,pv_glove_50cent
@@ -1012,26 +1010,6 @@ fx,smoke/jetpack
 // xanim,vm_rw1_sprint_out
 
 // BO1 MP40
-sound,t5_smg_mp40,,all_mp
-xmodel,t5_smg_mp40_view
-xmodel,t5_smg_mp40_npc
-xanim,vm_t5_smg_mp40_ads_down
-xanim,vm_t5_smg_mp40_ads_up
-xanim,vm_t5_smg_mp40_fire
-xanim,vm_t5_smg_mp40_idle
-xanim,vm_t5_smg_mp40_idle_empty
-xanim,vm_t5_smg_mp40_lastshot
-xanim,vm_t5_smg_mp40_pullout
-xanim,vm_t5_smg_mp40_pullout_empty
-xanim,vm_t5_smg_mp40_pullout_fast
-xanim,vm_t5_smg_mp40_putaway
-xanim,vm_t5_smg_mp40_putaway_empty
-xanim,vm_t5_smg_mp40_putaway_fast
-xanim,vm_t5_smg_mp40_reload
-xanim,vm_t5_smg_mp40_reload_empty
-xanim,vm_t5_smg_mp40_sprint_in
-xanim,vm_t5_smg_mp40_sprint_loop
-xanim,vm_t5_smg_mp40_sprint_out
 
 // Shaohammer
 // xmodel,shaohammer
