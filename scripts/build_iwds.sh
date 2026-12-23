@@ -37,10 +37,5 @@ for iwd in "$GAME"/main/iw_[0-9][0-9].iwd; do
 done > "$UNUSED.stock"
 pictures "$MOD/_images.iwd" | awk -F '\t' 'NR == FNR { crc[$1] = $2; next } crc[$1] "" == $2 "" { print $1 }' "$UNUSED.stock" - > "$UNUSED"
 7z d "$MOD/_images.iwd" "@$(cygpath -w "$UNUSED" 2>/dev/null || echo "$UNUSED")"
-
-# Files nothing uses
-tr -d '\r' < "$MOD/scripts/unused_assets.txt" | grep -v '^#' | tr / '\\' > "$UNUSED"
-7z d "$MOD/_images.iwd" "@$(cygpath -w "$UNUSED" 2>/dev/null || echo "$UNUSED")"
-7z d "$MOD/_sounds.iwd" "@$(cygpath -w "$UNUSED" 2>/dev/null || echo "$UNUSED")"
 rm -f "$UNUSED" "$UNUSED.stock"
 cd "$MOD/scripts"
