@@ -1,8 +1,16 @@
 #include "ui/components/base.inc"
+#include "ui_mp/scriptmenus/main/sr_items.inc"
+
+// The rect of this menu is the window, not the screen
+#undef ITEMS_ALIGN
+#define ITEMS_ALIGN				SR_ALIGN_TOP_SUBLEFT
+// The items of sr_items.inc want a gate: this menu has one view
+#define MAIN_ALWAYS				group "main"
 
 #define MAIN_PLAY				scriptMenuResponse "autoassign"; close main_mp;
 #define MAIN_SPECTATOR			scriptMenuResponse "spectator"; close main_mp;
-#define MAIN_CUSTOMIZE			open sr_customize; close main_mp;
+#define MAIN_INVENTORY			open sr_inventory; close main_mp;
+#define MAIN_SHOP				open sr_shop; close main_mp;
 #define MAIN_LEADERBOARDS		open sr_leaderboard; close main_mp;
 #define MAIN_CONTROLS			open main_controls; close main_mp;
 #define MAIN_SETTINGS			open main_options; open sr_settings; close main_mp;
@@ -10,10 +18,10 @@
 #define MAIN_QUIT				open exit_popmenu;
 #define MAIN_ABOUT				open about_page_1; close main_mp;
 
-// One stat on a row: label on the left in the muted white, value on the right.
+// One stat on a row: label on the left in the muted white, value on the right, a line under it.
 #define MAIN_STAT(y, label, value) \
-	RAIL_TEXT(439, y, 190, 30, label, 0.28, ITEM_ALIGN_MIDDLE_LEFT, 8, RAIL_MUTED) \
-	RAIL_TEXT(439, y, 190, 30, value, 0.3, ITEM_ALIGN_MIDDLE_RIGHT, -8, RAIL_WHITE)
+	RAIL_TEXT(192, y, 204, 38, label, 0.27, ITEM_ALIGN_MIDDLE_LEFT, 2, RAIL_MUTED) \
+	RAIL_TEXT(192, y, 204, 38, value, 0.32, ITEM_ALIGN_MIDDLE_RIGHT, -2, RAIL_WHITE)
 
 #define MAIN_SHADER(x, y, w, h, materialArg, vis) \
 	itemDef \
@@ -25,6 +33,34 @@
 		decoration \
 	}
 
+// An equipped item, sent by sendLoadout in sr/menus/_inventory.gsc. It opens the inventory on its type,
+// pstart: the numbers are in the onOpen of sr_inventory.menu.
+#define MAIN_ITEM(pslot, pstart, px, py, pw, ph) \
+	ITEMS_TILE(MAIN_ALWAYS, pslot, 1, setdvar sr_inv_start pstart; MAIN_INVENTORY, px, py, pw, ph)
+#define MAIN_PICTURE(pdvar, px, py, pw, ph) \
+	ITEMS_PICTURE(MAIN_ALWAYS, pdvar, px, py, pw, ph)
+
+// A case and its price. It opens the shop with that case picked.
+#define MAIN_CASE(pindex, pmaterial, px) \
+	itemDef \
+	{ \
+		type			ITEM_TYPE_BUTTON \
+		rect			px 320 34 80 SR_ALIGN_TOP_SUBLEFT \
+		style			WINDOW_STYLE_FILLED \
+		backcolor		0 0 0 0.4 \
+		visible			1 \
+		ITEMS_TILE_HOVER(px, 320, 34, 80) \
+		action \
+		{ \
+			play "mouse_click"; \
+			setLocalVarInt ui_items_w 0; \
+			setdvar sr_shop_pick pindex; \
+			MAIN_SHOP \
+		} \
+	} \
+	MAIN_SHADER(px, 332, 34, 34, pmaterial, 1) \
+	RAIL_TEXT(px, 374, 34, 20, tablelookup("mp/caseTable.csv", 0, pindex, 3), 0.27, ITEM_ALIGN_MIDDLE_CENTER, 0, ITEMS_GOLD)
+
 {
 	menuDef
 	{
@@ -35,6 +71,7 @@
 		onOpen
 		{
 			setLocalVarInt ui_rail_hover 0;
+			setLocalVarInt ui_items_w 0;
 		}
 
 		onESC
@@ -47,67 +84,71 @@
 		RAIL_PANEL(178, 410, "SR ^5SPEEDRUN")
 		RAIL_ENTRY_PRIMARY(1, 10, 58, 158, 28, "Play", MAIN_PLAY)
 		RAIL_ENTRY(2, 10, 90, 158, 28, "Spectator", MAIN_SPECTATOR)
-		RAIL_ENTRY(3, 10, 122, 158, 28, "Customize", MAIN_CUSTOMIZE)
-		RAIL_ENTRY(4, 10, 154, 158, 28, "Leaderboards", MAIN_LEADERBOARDS)
-		RAIL_ENTRY(5, 10, 186, 158, 28, "Controls", MAIN_CONTROLS)
-		RAIL_ENTRY(6, 10, 218, 158, 28, "Settings", MAIN_SETTINGS)
-		RAIL_ENTRY(7, 10, 250, 158, 28, "Vote", MAIN_VOTE)
+		RAIL_ENTRY(10, 10, 122, 158, 28, "Inventory", MAIN_INVENTORY)
+		RAIL_ENTRY(3, 10, 154, 158, 28, "Shop", MAIN_SHOP)
+		RAIL_ENTRY(4, 10, 186, 158, 28, "Leaderboards", MAIN_LEADERBOARDS)
+		RAIL_ENTRY(5, 10, 218, 158, 28, "Controls", MAIN_CONTROLS)
+		RAIL_ENTRY(6, 10, 250, 158, 28, "Settings", MAIN_SETTINGS)
+		RAIL_ENTRY(7, 10, 282, 158, 28, "Vote", MAIN_VOTE)
 		RAIL_RULE(10, 362, 158)
 		RAIL_ENTRY(8, 10, 372, 158, 28, "Quit", MAIN_QUIT)
 
 		// Player
-		SR_FRAME(192, 10, 438, 62)
-		RAIL_FILL(192, 10, 2, 62, RAIL_PURPLE)
 		itemDef
 		{
 			name			"rankIcon"
-			rect			204 21 40 40 SR_ALIGN_TOP_SUBLEFT
+			rect			192 10 34 34 SR_ALIGN_TOP_SUBLEFT
 			style			WINDOW_STYLE_SHADER
 			exp				material(tablelookup("mp/rankIconTable.csv", 0, stat(2350), stat(2326) + 1))
 			visible			1
 			decoration
 		}
-		RAIL_TEXT(254, 16, 300, 26, dvarString("name"), 0.4, ITEM_ALIGN_MIDDLE_LEFT, 0, RAIL_WHITE)
-		RAIL_TEXT(254, 42, 300, 20, dvarString("sr_admin_role"), 0.26, ITEM_ALIGN_MIDDLE_LEFT, 0, RAIL_MUTED)
-		MAIN_SHADER(576, 31, 20, 20, "speedrunner_logo", when(stat(2001)))
-		MAIN_SHADER(602, 31, 20, 20, "vip_status", when(stat(2000)))
+		RAIL_TEXT(234, 8, 110, 22, dvarString("name"), 0.38, ITEM_ALIGN_MIDDLE_LEFT, 0, RAIL_WHITE)
+		RAIL_TEXT(234, 27, 110, 16, dvarString("sr_admin_role"), 0.24, ITEM_ALIGN_MIDDLE_LEFT, 0, RAIL_MUTED)
+		MAIN_SHADER(344, 17, 20, 20, "speedrunner_logo", when(stat(2001)))
+		MAIN_SHADER(369, 17, 27, 20, "vip_status", when(stat(2000)))
 
 		// Map
-		SR_FRAME(192, 82, 238, 190)
-		SR_FRAME_HEADER(dvarString("mapname"), 195, 84, 234, 25, 6)
-		MAIN_SHADER(195, 109, 234, 161, "$levelBriefing", 1)
+		MAIN_SHADER(192, 52, 204, 115, "$levelBriefing", 1)
+		RAIL_FILL(192, 147, 204, 20, 0 0 0 0.7)
+		RAIL_TEXT(192, 147, 204, 20, dvarString("mapname"), 0.28, ITEM_ALIGN_MIDDLE_LEFT, 6, RAIL_WHITE)
 
 		// Stats
-		SR_FRAME_SECONDARY(438, 82, 192, 190)
-		SR_FRAME_HEADER("Stats", 441, 84, 188, 25, 6)
-		MAIN_STAT(111, "Personal Best", dvarString("sr_leaderboard_pb"))
-		MAIN_STAT(143, "World Record", dvarString("sr_leaderboard_wr"))
-		MAIN_STAT(175, "WR Count", dvarString("sr_leaderboard_wr_count"))
-		MAIN_STAT(207, "Leaderboard Entries", ("" + stat(2002)))
-		MAIN_STAT(239, "Time Played", dvarString("sr_info_timePlayed"))
-		RAIL_FILL(447, 142, 174, 1, RAIL_LINE)
-		RAIL_FILL(447, 174, 174, 1, RAIL_LINE)
-		RAIL_FILL(447, 206, 174, 1, RAIL_LINE)
-		RAIL_FILL(447, 238, 174, 1, RAIL_LINE)
+		MAIN_STAT(172, "Personal Best", dvarString("sr_leaderboard_pb"))
+		MAIN_STAT(210, "World Record", dvarString("sr_leaderboard_wr"))
+		MAIN_STAT(248, "WR Count", dvarString("sr_leaderboard_wr_count"))
+		MAIN_STAT(286, "Leaderboard Entries", ("" + stat(2002)))
+		MAIN_STAT(324, "Time Played", dvarString("sr_info_timePlayed"))
+		RAIL_FILL(192, 210, 204, 1, RAIL_LINE)
+		RAIL_FILL(192, 248, 204, 1, RAIL_LINE)
+		RAIL_FILL(192, 286, 204, 1, RAIL_LINE)
+		RAIL_FILL(192, 324, 204, 1, RAIL_LINE)
+		ITEMS_BUTTON(MAIN_ALWAYS, 9, 192, 372, 204, 28, exp text("About the server"), 0.28, ITEMS_PLATE, MAIN_ABOUT, 1)
 
-		// About
-		SR_FRAME(192, 282, 438, 120)
-		SR_FRAME_HEADER("About", 195, 284, 434, 25, 6)
-		itemDef
-		{
-			name			"aboutText"
-			rect			202 312 418 60 SR_ALIGN_TOP_SUBLEFT
-			type			ITEM_TYPE_TEXT
-			text			"Welcome to ^5SR Speedrun^7, a competitive ^5speedrunning server^7 featuring ^57 unique movement modes^7, over ^512,000 ^7unique players, and ^5150,000+^7 records on the leaderboards.\n\nFor more info, ^2click Read More^7."
-			textfont		UI_FONT_NORMAL
-			textscale		0.26
-			textstyle		ITEM_TEXTSTYLE_SHADOWED
-			textalign		ITEM_ALIGN_TOP_LEFT
-			forecolor		RAIL_WHITE
-			autowrapped
-			visible			1
-			decoration
-		}
-		RAIL_BUTTON(9, 530, 374, 92, 22, "Read more", 0.26, MAIN_ABOUT)
+		// Equipped items
+		RAIL_TEXT(408, 28, 100, 20, "Equipped", 0.26, ITEM_ALIGN_MIDDLE_LEFT, 0, RAIL_MUTED)
+		RAIL_TEXT(500, 10, 130, 34, dvarString("sr_coins") + " coins", 0.38, ITEM_ALIGN_MIDDLE_RIGHT, 0, ITEMS_GOLD)
+		MAIN_ITEM("sr_main_character", 2, 408, 52, 96, 244)
+		MAIN_PICTURE("sr_main_character_t", 410, 74, 92, 184)
+		MAIN_ITEM("sr_main_weapon", 1, 508, 52, 122, 46)
+		MAIN_PICTURE("sr_main_weapon_w", 536, 53, 66, 33)
+		MAIN_ITEM("sr_main_knife", 6, 508, 101, 122, 46)
+		MAIN_PICTURE("sr_main_knife_w", 536, 102, 66, 33)
+		MAIN_ITEM("sr_main_glove", 3, 508, 150, 122, 46)
+		MAIN_PICTURE("sr_main_glove_w", 536, 151, 66, 33)
+		MAIN_ITEM("sr_main_fx", 4, 508, 199, 122, 46)
+		MAIN_PICTURE("sr_main_fx_w", 536, 200, 66, 33)
+		MAIN_ITEM("sr_main_spray", 5, 508, 248, 122, 48)
+		MAIN_PICTURE("sr_main_spray_t", 588, 253, 38, 38)
+
+		// Cases
+		RAIL_TEXT(408, 298, 100, 20, "Cases", 0.26, ITEM_ALIGN_MIDDLE_LEFT, 0, RAIL_MUTED)
+		MAIN_CASE(0, "inv_case_mixed", 408)
+		MAIN_CASE(1, "inv_case_weapon", 446)
+		MAIN_CASE(5, "inv_case_knife", 483)
+		MAIN_CASE(2, "inv_case_character", 521)
+		MAIN_CASE(3, "inv_case_style", 558)
+		MAIN_CASE(4, "inv_case_spray", 596)
+		ITEMS_FRAME(MAIN_ALWAYS)
 	}
 }

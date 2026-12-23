@@ -107,11 +107,19 @@ playerSpawn()
 	self sr\core\_teams::setHealth();
 	self detachAll();
 
-	self.pers["weapon"] = self sr\core\_assets::getCustomizeWeapon()["item"];
-	self.pers["knife"] = self sr\core\_assets::getCustomizeKnife()["item"];
-	self.pers["knife_skin"] = self sr\core\_assets::getCustomizeKnifeSkin()["id"];
-	self.pers["character"] = self sr\core\_assets::getCustomizeCharacter()["model"];
-	self.pers["glove"] = self sr\core\_assets::getCustomizeGlove()["model"];
+	knife = self sr\core\_inventory::getEquipped("knife");
+	weapon = self sr\core\_inventory::getEquipped("weapon");
+	self.pers["weapon"] = weapon["item"];
+	self.pers["weapon_skin"] = weapon["finish"];
+	self.pers["knife"] = "knife_mp";
+	self.pers["knife_skin"] = 0;
+	if (isDefined(knife))
+	{
+		self.pers["knife"] = knife["item"];
+		self.pers["knife_skin"] = knife["finish"];
+	}
+	self.pers["character"] = self sr\core\_inventory::getEquipped("character")["model"];
+	self.pers["glove"] = self sr\core\_inventory::getEquipped("glove")["model"];
 
 	self setModel(self.pers["character"]);
 	self setViewModel(self.pers["glove"]);
@@ -127,7 +135,7 @@ playerSpawn()
 	else
 	{
 		self giveWeapon(self.pers["knife"], self.pers["knife_skin"]);
-		self giveWeapon(self.pers["weapon"]);
+		self giveWeapon(self.pers["weapon"], self.pers["weapon_skin"]);
 		self setSpawnWeapon(self.pers["weapon"]);
 		self giveMaxAmmo(self.pers["weapon"]);
 	}

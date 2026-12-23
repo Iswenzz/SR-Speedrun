@@ -139,6 +139,24 @@ CREATE TABLE `ranks` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `inventory`
+--
+
+DROP TABLE IF EXISTS `inventory`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `inventory` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `player` varchar(36) COLLATE utf8mb4_general_ci NOT NULL,
+  `item` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
+  `amount` int NOT NULL DEFAULT '1',
+  `date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `inventory_player_item_key` (`player`, `item`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Dumping routines for database 'speedrun'
 --
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

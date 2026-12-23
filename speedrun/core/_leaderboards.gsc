@@ -538,7 +538,10 @@ worldRecord(entry, previous)
 	way = getLeaderboardName(entry["mode"], entry["way"]);
 	index = getLeaderboardIndex(entry["mode"], entry["way"], entry["tas"]);
 
-	if (isEpic(entry["mode"], entry["way"]))
+	epic = isEpic(entry["mode"], entry["way"]);
+	self giveRecordCoins(entry, previous, epic);
+
+	if (epic)
 	{
 		title = "^5>> ^7EPIC WORLD RECORD ^5<<";
 		message = fmt("^7By ^5%s ^7on ^5%s ^7%s", self.shortName, entry["mode"], way);
@@ -564,6 +567,16 @@ worldRecord(entry, previous)
 	wait 1;
 	if (speedrun\core\_demo::addSpeedrunDemo(entry))
 		level.demos[index] = entry;
+}
+
+// The full reward is for a time that beats someone else: a first run or a better own time is worth less.
+giveRecordCoins(entry, previous, epic)
+{
+	beaten = isDefined(previous) && previous["player"] != entry["player"];
+	if (epic)
+		self thread sr\core\_inventory::giveCoins(Ternary(beaten, 1500, 500), "Epic World Record");
+	else
+		self thread sr\core\_inventory::giveCoins(Ternary(beaten, 300, 100), "World Record");
 }
 
 discordRecord(entry, previous, way)

@@ -29,9 +29,10 @@ precache()
 {
 	precacheMenu("main/main_mp");
 	precacheMenu("main/sr_about");
-	precacheMenu("main/sr_customize");
+	precacheMenu("main/sr_inventory");
 	precacheMenu("main/sr_leaderboard");
 	precacheMenu("main/sr_modes");
+	precacheMenu("main/sr_shop");
 	precacheMenu("main/sr_votemap");
 	precacheMenu("commands/wm_quickmessage");
 	precacheMenu("commands/quickcommands");
@@ -60,6 +61,20 @@ menu_Modes(arg)
 
 	if (self canSpawn())
 		self eventSpawn();
+}
+
+// The times of the player and the records of the map, for each mode in the order of its stat.
+sendModes()
+{
+	modes = strTok("190 210 Q3 Q3CPM Q3CPMW CS Portal", " ");
+	for (i = 0; i < modes.size; i++)
+	{
+		pb = self speedrun\core\_pbs::getPersonalBest(modes[i], self.sr_way);
+		wr = speedrun\core\_leaderboards::getWorldRecord(modes[i], self.sr_way);
+		self sr\menus\_shop::queueDvar("sr_mode_pb_" + (i + 1), Ternary(IsNullOrEmpty(pb), "-", pb));
+		self sr\menus\_shop::queueDvar("sr_mode_wr_" + (i + 1), Ternary(IsNullOrEmpty(wr), "-", wr));
+	}
+	self sr\menus\_shop::sendQueue();
 }
 
 menu_Dog(arg)
@@ -129,7 +144,10 @@ menu_Team(arg)
 	self sr\core\_teams::setTeam("allies");
 
 	if (self.settings["player_help_menus"])
+	{
+		self sendModes();
 		self openMenu("sr_modes");
+	}
 	else if (self canSpawn())
 		self eventSpawn();
 }
