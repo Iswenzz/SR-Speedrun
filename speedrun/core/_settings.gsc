@@ -22,7 +22,7 @@ main()
 	settings(22, "hud_hitmarker", "Hitmarker", 1625, false, ::update_hudHitmarker, ::toggle_hudHitmarker);
 	settings(23, "hud_pmove", "PMove HUD", 1626, false, ::update_hudPmove, ::toggle_hudPmove);
 	settings(9,  "player_hide", "Hide Players", 1609, false, ::update_playerHide, ::toggle_playerHide);
-	settings(12, "player_knife", "Knife Only", 1612, false, ::update_playerKnife, ::toggle_playerKnife);
+	settings(12, "player_knife", "Secondary Only", 1612, false, ::update_playerKnife, ::toggle_playerKnife);
 	settings(18, "player_voice", "Voice chat", 1620, true, ::update_playerVoice, ::toggle_playerVoice);
 	settings(19, "player_proximity", "Voice proximity", 1623, true, ::update_playerProximity, ::toggle_playerProximity);
 	settings(20, "player_radio", "Radio", 1622, true, ::update_playerRadio, ::toggle_playerRadio);
