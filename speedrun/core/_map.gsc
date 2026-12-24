@@ -96,8 +96,8 @@ end(map)
 
 endMusic()
 {
-	alias = fmt("end_map%d", randomIntRange(1, 10));
-	thread sr\core\_music::playSequence(alias);
+	aliases = getArrayKeys(level.music_sequence);
+	thread sr\core\_music::playSequence(aliases[randomInt(aliases.size)]);
 }
 
 endSpectate()
