@@ -50,6 +50,8 @@ isValidEntry(entry)
     mode = entry["mode"];
     way = entry["way"];
 
+    if (entry["time"].origin <= 0)
+        return false;
     if (!isDefined(self.pbs[mode]))
         return true;
     if (!isDefined(self.pbs[mode][way]))
@@ -74,32 +76,34 @@ saveEntry(entry)
 
 	critical_enter("mysql");
 
-    request = SQL_Prepare("UPDATE pbs SET time = ?, date = NOW() WHERE map = ? AND player = ? AND mode = ? AND way = ?");
-    SQL_BindParam(request, entry["time"].origin, level.MYSQL_TYPE_LONG);
-	SQL_BindParam(request, entry["map"], level.MYSQL_TYPE_STRING);
-    SQL_BindParam(request, entry["player"], level.MYSQL_TYPE_STRING);
-    SQL_BindParam(request, entry["mode"], level.MYSQL_TYPE_STRING);
-    SQL_BindParam(request, entry["way"], level.MYSQL_TYPE_STRING);
-    SQL_Execute(request);
-	saved = AsyncWait(request) == 2;
-
-	affected = SQL_AffectedRows(request);
+	// The account may be TAS since this player joined. Not in the INSERT: with a SELECT it locks the table for everyone.
+	request = SQL_Prepare("SELECT tas FROM players WHERE player = ?");
+	SQL_BindParam(request, entry["player"], level.MYSQL_TYPE_STRING);
+	SQL_Execute(request);
+	AsyncWait(request);
+	account = SQL_FetchRowDict(request);
 	SQL_Free(request);
 
-    if (saved && !affected)
-    {
-		request = SQL_Prepare("INSERT INTO pbs (map, time, name, mode, way, player, run, date) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())");
-        SQL_BindParam(request, entry["map"], level.MYSQL_TYPE_STRING);
-		SQL_BindParam(request, entry["time"].origin, level.MYSQL_TYPE_LONG);
-		SQL_BindParam(request, entry["name"], level.MYSQL_TYPE_STRING);
-		SQL_BindParam(request, entry["mode"], level.MYSQL_TYPE_STRING);
-		SQL_BindParam(request, entry["way"], level.MYSQL_TYPE_STRING);
-		SQL_BindParam(request, entry["player"], level.MYSQL_TYPE_STRING);
-		SQL_BindParam(request, entry["run"], level.MYSQL_TYPE_STRING);
-		SQL_Execute(request);
-		AsyncWait(request);
-		SQL_Free(request);
-    }
+	if (isDefined(account) && account["tas"])
+	{
+		critical_release("mysql");
+		return;
+	}
+
+	// Like the leaderboards: one row through the unique key, replaced by a better time only.
+	request = SQL_Prepare("INSERT INTO pbs (map, time, name, mode, way, player, run, date) VALUES (?, ?, ?, ?, ?, ?, ?, NOW()) "
+		+ "ON DUPLICATE KEY UPDATE name = IF(VALUES(time) < time, VALUES(name), name), run = IF(VALUES(time) < time, VALUES(run), run), "
+		+ "date = IF(VALUES(time) < time, VALUES(date), date), time = LEAST(VALUES(time), time)");
+	SQL_BindParam(request, entry["map"], level.MYSQL_TYPE_STRING);
+	SQL_BindParam(request, entry["time"].origin, level.MYSQL_TYPE_LONG);
+	SQL_BindParam(request, entry["name"], level.MYSQL_TYPE_STRING);
+	SQL_BindParam(request, entry["mode"], level.MYSQL_TYPE_STRING);
+	SQL_BindParam(request, entry["way"], level.MYSQL_TYPE_STRING);
+	SQL_BindParam(request, entry["player"], level.MYSQL_TYPE_STRING);
+	SQL_BindParam(request, entry["run"], level.MYSQL_TYPE_STRING);
+	AsyncStore(request);
+	SQL_Free(request);
+
 	critical_release("mysql");
 }
 

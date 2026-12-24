@@ -318,6 +318,10 @@ makeEntry()
 
 isValidEntry(entry)
 {
+	// A map that ends where it starts
+	if (entry["time"].origin <= 0)
+		return false;
+
 	leaderboard = getLeaderboard(entry["mode"], entry["way"], entry["tas"]);
 	if (!isDefined(leaderboard))
 		return false;
@@ -360,45 +364,47 @@ saveEntry(entry)
 
 	if (placement <= 3)
 		self thread sr\core\_demo::recordSave();
-	if (placement == 1 && !self isTie(entry, entries))
+	record = placement == 1 && !self isTie(entry, entries) && !self sr\sys\_admins::isTAS();
+	if (record)
 		self thread worldRecord(entry, entries[0]);
 
 	critical_enter("mysql");
 
-	// Matching on tas keeps a TAS run from overwriting the same player's legit row.
-	request = SQL_Prepare("UPDATE leaderboards SET time = ?, name = ?, run = ?, date = NOW() WHERE map = ? AND player = ? AND mode = ? AND way = ? AND tas = ?");
+	// One row per board through the unique key, TAS apart: only a better time replaces it, whichever server saves last.
+	// The account may be TAS since this player joined: marked on another server.
+	request = SQL_Prepare("INSERT INTO leaderboards (map, time, name, mode, way, player, run, tas, date) "
+		+ "VALUES (?, ?, ?, ?, ?, ?, ?, IFNULL((SELECT p.tas FROM players p WHERE p.player = ?), ?), NOW()) "
+		+ "ON DUPLICATE KEY UPDATE name = IF(VALUES(time) < time, VALUES(name), name), run = IF(VALUES(time) < time, VALUES(run), run), "
+		+ "date = IF(VALUES(time) < time, VALUES(date), date), time = LEAST(VALUES(time), time)");
+	SQL_BindParam(request, entry["map"], level.MYSQL_TYPE_STRING);
 	SQL_BindParam(request, entry["time"].origin, level.MYSQL_TYPE_LONG);
 	SQL_BindParam(request, entry["name"], level.MYSQL_TYPE_STRING);
-	SQL_BindParam(request, entry["run"], level.MYSQL_TYPE_STRING);
-	SQL_BindParam(request, entry["map"], level.MYSQL_TYPE_STRING);
-	SQL_BindParam(request, entry["player"], level.MYSQL_TYPE_STRING);
 	SQL_BindParam(request, entry["mode"], level.MYSQL_TYPE_STRING);
 	SQL_BindParam(request, entry["way"], level.MYSQL_TYPE_STRING);
+	SQL_BindParam(request, entry["player"], level.MYSQL_TYPE_STRING);
+	SQL_BindParam(request, entry["run"], level.MYSQL_TYPE_STRING);
+	SQL_BindParam(request, entry["player"], level.MYSQL_TYPE_STRING);
 	SQL_BindParam(request, entry["tas"], level.MYSQL_TYPE_LONG);
-	SQL_Execute(request);
-	saved = AsyncWait(request) == 2;
-
-	affected = SQL_AffectedRows(request);
+	saved = AsyncStore(request);
 	SQL_Free(request);
 
-	// Only when the update ran and found no row: after a failed one the row may well be there.
-	if (saved && !affected)
+	// The boards of this server are as old as the map: another one may have stored a better time since.
+	if (saved && record)
 	{
-		request = SQL_Prepare("INSERT INTO leaderboards (map, time, name, mode, way, player, run, tas, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+		request = SQL_Prepare("SELECT player, run FROM leaderboards WHERE map = ? AND mode = ? AND way = ? AND tas = 0 ORDER BY time, date, id LIMIT 1");
 		SQL_BindParam(request, entry["map"], level.MYSQL_TYPE_STRING);
-		SQL_BindParam(request, entry["time"].origin, level.MYSQL_TYPE_LONG);
-		SQL_BindParam(request, entry["name"], level.MYSQL_TYPE_STRING);
 		SQL_BindParam(request, entry["mode"], level.MYSQL_TYPE_STRING);
 		SQL_BindParam(request, entry["way"], level.MYSQL_TYPE_STRING);
-		SQL_BindParam(request, entry["player"], level.MYSQL_TYPE_STRING);
-		SQL_BindParam(request, entry["run"], level.MYSQL_TYPE_STRING);
-		SQL_BindParam(request, entry["tas"], level.MYSQL_TYPE_LONG);
 		SQL_Execute(request);
-		saved = AsyncWait(request) == 2;
+		AsyncWait(request);
+		first = SQL_FetchRowDict(request);
+		record = isDefined(first) && first["player"] == entry["player"] && first["run"] == ToString(entry["run"]);
 		SQL_Free(request);
 	}
 	critical_release("mysql");
 
+	if (saved && record)
+		giveRecordCoins(entry, entries[0]);
 	if (saved)
 		return;
 	comPrintLn("Leaderboard entry not saved: %s %s %s %s %d", entry["map"], entry["player"], entry["mode"], entry["way"], entry["time"].origin);
@@ -532,16 +538,10 @@ getWorldRecord(mode, way)
 // The previous record is the one this run beat, undefined on a board's first run.
 worldRecord(entry, previous)
 {
-	if (self sr\sys\_admins::isTAS())
-		return;
-
 	way = getLeaderboardName(entry["mode"], entry["way"]);
 	index = getLeaderboardIndex(entry["mode"], entry["way"], entry["tas"]);
 
-	epic = isEpic(entry["mode"], entry["way"]);
-	self giveRecordCoins(entry, previous, epic);
-
-	if (epic)
+	if (isEpic(entry["mode"], entry["way"]))
 	{
 		title = "^5>> ^7EPIC WORLD RECORD ^5<<";
 		message = fmt("^7By ^5%s ^7on ^5%s ^7%s", self.shortName, entry["mode"], way);
@@ -570,13 +570,21 @@ worldRecord(entry, previous)
 }
 
 // The full reward is for a time that beats someone else: a first run or a better own time is worth less.
-giveRecordCoins(entry, previous, epic)
+giveRecordCoins(entry, previous)
 {
 	beaten = isDefined(previous) && previous["player"] != entry["player"];
-	if (epic)
-		self thread sr\core\_inventory::giveCoins(Ternary(beaten, 1500, 500), "Epic World Record");
+	coins = Ternary(beaten, 300, 100);
+	reason = "World Record";
+	if (isEpic(entry["mode"], entry["way"]))
+	{
+		coins = Ternary(beaten, 1500, 500);
+		reason = "Epic World Record";
+	}
+	// The player may have left while the run was saved
+	if (isDefined(self))
+		self thread sr\core\_inventory::giveCoins(coins, reason);
 	else
-		self thread sr\core\_inventory::giveCoins(Ternary(beaten, 300, 100), "World Record");
+		thread sr\core\_inventory::storeAmount(entry["player"], "coins", coins);
 }
 
 discordRecord(entry, previous, way)
