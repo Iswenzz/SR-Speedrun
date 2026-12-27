@@ -714,6 +714,7 @@ mp_sr_nighty
 mp_sr_parkour
 mp_sr_practise
 mp_sr_practise_v2
+mp_sr_prism
 mp_sr_pure_bhop
 mp_sr_pure_cancer
 mp_sr_pure_nosprint
