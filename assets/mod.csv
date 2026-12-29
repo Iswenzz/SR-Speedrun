@@ -285,7 +285,6 @@ material,inv_rarity1
 material,inv_rarity2
 material,inv_rarity3
 material,inv_rarity4
-material,inv_saw_reflex
 material,inv_sonic
 material,inv_spray_10
 material,inv_spray_11
@@ -667,7 +666,6 @@ xmodel,pv_g36c
 xmodel,pv_p90_acog
 xmodel,pv_ak47_gl
 xmodel,pv_mp5_acog
-xmodel,pv_saw_reflex
 xmodel,pv_glove_default
 xmodel,pv_glove_50cent
 xmodel,pv_glove_juggernaut
@@ -955,24 +953,6 @@ xmodel,plr_adolf_hitler
 
 // Big Smoke
 xmodel,plr_big_smoke
-
-// PPS42
-sound,iw2_pps43,,all_mp
-xmodel,viewmodel_pps43
-xmodel,weapon_pps43
-xanim,viewmodel_pps43_ads_down
-xanim,viewmodel_pps43_ads_up
-xanim,viewmodel_pps43_fire
-xanim,viewmodel_pps43_idle
-xanim,viewmodel_pps43_lastshot
-xanim,viewmodel_pps43_melee
-xanim,viewmodel_pps43_pullout
-xanim,viewmodel_pps43_putaway
-xanim,viewmodel_pps43_reload
-xanim,viewmodel_pps43_reload_empty
-xanim,viewmodel_pps43_sprint_in
-xanim,viewmodel_pps43_sprint_loop
-xanim,viewmodel_pps43_sprint_out
 
 // Fortnite dance
 xanim,fortnitedefault
