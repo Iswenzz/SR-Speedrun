@@ -59,7 +59,10 @@ display()
 
 	entries = leaderboard.entries;
 
-	self setClientDvar("leaderboard_name", fmt("%s ^7%s", self.leaderboard_mode, leaderboard.name));
+	self setClientDvars(
+		"leaderboard_name", fmt("%s ^7%s", self.leaderboard_mode, leaderboard.name),
+		"leaderboard_epic", speedrun\core\_leaderboards::isEpic(self.leaderboard_mode, self.leaderboard_way)
+	);
 
 	if (!isDefined(entries))
 		return;

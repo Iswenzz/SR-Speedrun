@@ -44,6 +44,17 @@
 		LB_TEXT(14, 0, 120, 40, "Leaderboards", 0.38, ITEM_ALIGN_MIDDLE_LEFT, 1 1 1 1)
 		LB_TEXT(140, 0, 330, 40, dvarString("leaderboard_name"), 0.32, ITEM_ALIGN_MIDDLE_LEFT, 0 1 1 1)
 
+		// The mode and way on screen is an epic world record.
+		itemDef
+		{
+			rect			604 7 26 26 SR_ALIGN_TOP_SUBLEFT
+			style			WINDOW_STYLE_SHADER
+			background		"trophy_diamond"
+			forecolor		1 1 1 1
+			visible			when(dvarString("leaderboard_epic") == "1")
+			decoration
+		}
+
 		LB_COLUMN(10, 48, 113, 356, "Modes")
 		SR_LB_MODE(1, 72, "190", "mode:190", "190 ^7")
 		SR_LB_MODE(2, 98, "210", "mode:210", "210 ^7")
