@@ -263,6 +263,9 @@ material,inv_glove_op_force
 material,inv_glove_sniper
 material,inv_glove_usmc
 material,inv_glove_woodland
+material,inv_glove_knight_lion
+material,inv_glove_knight_raven
+material,inv_glove_pirate
 material,inv_m16
 material,inv_m40a3
 material,inv_mp5_acog
@@ -634,6 +637,9 @@ xmodel,viewhands_usmc
 xmodel,viewhands_dnf_duke
 xmodel,viewhands_mw3_ally_jugg
 xmodel,viewhands_null
+xmodel,viewhands_mm_knight_lion
+xmodel,viewhands_mm_knight_raven
+xmodel,viewhands_mm_pirate
 
 // Knife
 weapon,mp/knife_mp
@@ -671,6 +677,9 @@ xmodel,pv_glove_sniper
 xmodel,pv_glove_op_force
 xmodel,pv_glove_woodland
 xmodel,pv_glove_usmc
+xmodel,pv_glove_knight_lion
+xmodel,pv_glove_knight_raven
+xmodel,pv_glove_pirate
 xmodel,sr_knife_0_0
 
 // Tomahawk
@@ -1215,8 +1224,10 @@ material,inv_iz_cod2_german_africa
 material,inv_iz_cod2_russian_popov
 material,inv_body_mm_knight_lion
 material,inv_body_mm_knight_raven
+material,inv_body_mm_pirate
 xmodel,body_mm_knight_lion
 xmodel,body_mm_knight_raven
+xmodel,body_mm_pirate
 localize,iz_cs2_ak47
 material,iz_cs2_hud_ak47
 sound,iz_cs2_ak47,,all_mp
